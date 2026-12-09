@@ -18,7 +18,6 @@ def main():
     for column in ["LocationAbbr", "LocationDesc", "QuestionID", "StratificationCategory1"]:
         raw[column] = raw[column].str.strip()
 
-    # Match Code/b: compare statewide totals for the same two survey questions.
     keys = ["LocationAbbr", "LocationDesc", "YearStart", "QuestionID"]
     selected = raw.loc[
         raw["LocationAbbr"].isin(STATES)
