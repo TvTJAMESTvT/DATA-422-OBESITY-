@@ -1,0 +1,43 @@
+---
+title: "Adult obesity and physical inactivity across U.S. states"
+author: "Team Solo | Tran | DATA 422"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, fig.width = 8, fig.height = 4.5)
+rates <- read.csv("sql_cleaned_obesity_inactivity.csv")
+over <- read.csv("overweight_2021_2022.csv")
+d <- merge(rates, over, by = c("YearStart", "LocationAbbr"))
+d <- subset(d, YearStart == 2022, select = c(LocationAbbr, Data_Value_Obesity, Data_Value_Inactivity, Overweight))
+names(d) <- c("State", "Obesity", "Inactivity", "Overweight")
+d <- na.omit(d)
+fit <- lm(Obesity ~ Inactivity, data = d)
+```
+
+## How closely did inactivity and obesity track together in 2022?
+
+I matched the CDC BRFSS estimates by state and year. Across the `r nrow(d)` states with complete estimates, a one percentage point increase in inactivity was associated with a `r round(coef(fit)[2], 2)` percentage point change in the estimated adult obesity rate. Each state contributes one observation.
+
+```{r association}
+plot(d$Inactivity, d$Obesity, pch = 19, col = "#087F8C",
+     xlab = "Adults reporting no leisure-time physical activity (%)",
+     ylab = "Adult obesity (%)", las = 1)
+abline(fit, col = "#98430F", lwd = 2)
+```
+
+The line summarizes the relationship across states. To see how well it predicts outcomes for states left out of the fit, open Regression in the accompanying Python Shiny app and select 2022. Compare the mean absolute error for the training mean, inactivity alone and inactivity with overweight.
+
+## Which states differed most from the fitted line?
+
+```{r departures}
+d$Estimate <- fitted(fit)
+d$Gap <- residuals(fit)
+largest <- head(d[order(-abs(d$Gap)), c("State", "Obesity", "Estimate", "Gap")], 5)
+knitr::kable(largest, digits = 2, row.names = FALSE,
+             col.names = c("State", "Observed (%)", "Fitted (%)", "Gap (pp)"))
+```
+
+A positive gap means observed obesity exceeded the fitted rate. These gaps describe the same states used to fit the line. They can help identify states to examine in the dashboard's clustering view, but they cannot explain why rates differ or establish an individual health effect.
+
+Source — [CDC Behavioral Risk Factor Surveillance System](https://data.cdc.gov/d/hn4x-zwk7).
