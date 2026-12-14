@@ -13,5 +13,7 @@
   "code-runner.runInTerminal": true,
   "code-runner.executorMap": {
     "python": "python -u"
-  }
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "python-envs.defaultPackageManager": "ms-python.python:pip"
 }
